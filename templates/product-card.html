@@ -1,0 +1,13 @@
+
+            <!-- کارت محصول -->
+            <article class="product-card">
+                <img src="../static/media/images.jpeg" alt="دفتر">
+                <h3 class="product-title">{{ name }}</h3>
+                <p class="product-price"> تومان {{ price }}</p>
+                <p class="product-desc"> 
+                    {{ description }}                   
+                </p>
+                <form action="../basket/{{ id }}" method="POST">
+                    <button type="submit">افزودن به سبد</button>
+                </form>
+            </article>
