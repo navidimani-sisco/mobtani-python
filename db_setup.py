@@ -61,6 +61,18 @@ def setup_database():
             VALUES('navid', 'imani', 'navidimani', '1234', 1)
         '''
         cursor.execute(scriptSQL)
+
+        scriptSQL = '''
+            CREATE TABLE IF NOT EXISTS sessions (
+                id TEXT PRIMARY KEY,
+                user_id INTEGER NOT NULL,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                expires_at TIMESTAMP,
+                FOREIGN KEY (user_id) REFERENCES users(id)
+            )
+        '''
+        cursor.execute(scriptSQL)
+
         # ایجاد جدول برای سبد خرید
         scriptSQL = '''
             CREATE TABLE IF NOT EXISTS basket (
