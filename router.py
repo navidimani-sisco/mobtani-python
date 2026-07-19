@@ -9,7 +9,7 @@ import controllers.user_add, controllers.user_login
 import controllers.message_add, controllers.product_edit, controllers.product_delete, controllers.product_add, controllers.product_show_one, controllers.product_show_all, controllers.message_show_all
 
 # import core functions
-from core import auth, response, cookie
+from core import auth, response, response_headers
 
 
 import settings
@@ -17,15 +17,22 @@ import settings
 # -------------------------------------
 #   تابع اصلی مسیریابی
 # -------------------------------------
-def route(path, method, data):
+def route(path, method, data, request_headers):
     # authorize admin path
+    print(request_headers)
     if path.startswith("/admin"):
-        # check if user is not logged in
-            # if session_id exists in header and the session is valid (exist in database)
-        # check if user is not admin
-            # user role is admin based on database (users table)
-        # proper error message
-        pass
+        # check if session_id exists in header # 401
+        session_id = response_headers.get_cookie( request_headers, "session_id" )
+        if not session_id:
+            return response._401() #unauthorized
+
+        # check if user is not logged in # session is valid (exist in database)
+        user_id = auth.get_current_user( session_id ) # 401
+        if not user_id:
+            return response._401() #unauthorized
+        # check if user is not admin # user role is admin based on database (users table)
+        if not auth.is_admin( user_id ):
+            response._403()
 
     # get id from path
     path_parts = path.strip("/").split("/")
@@ -50,7 +57,7 @@ def route(path, method, data):
             rows = ''
             for product in products:
                 rows += response.render_template( "product-table-row.html", product )
-            html = response.render_template( "product-table.html", {'product-rows': rows} )
+            html = response.render_master( "product-table.html", {'product-rows': rows} )
             return response.serve_html(html)
         case ("/admin/product", "POST"):
             # admin - add product
@@ -64,7 +71,7 @@ def route(path, method, data):
             return response._200(html)
         
         case ("/admin/product", "GET") if not id:
-            html = response.render_template("product-form.html")
+            html = response.render_master("product-form.html", title='افزودن محصول', master='master-admin.html')
             return response.serve_html(html)
         case ("/admin/product", "GET") if id: # id included in path
             # admin - edit product - show one product in a form
@@ -84,11 +91,16 @@ def route(path, method, data):
             return response.serve_html(html)
         case ("/product/all", "GET"):
             # show product list
+            # 1. get products from database
             products = controllers.product_show_all.handle()
+
+            # 2. make cards from products
             cards = ''
             for product in products:
                 cards += response.render_template( "product-card.html", product )
-            html = response.render_template( "catalog.html", {'cards': cards} )
+
+            # 3. render catalog page with pre-made cards
+            html = response.render_master( "catalog.html", {'cards': cards}, 'کاتالوگ محصولات' )
             return response.serve_html(html)
             
         case ("/basket", "POST") if id:
@@ -104,19 +116,19 @@ def route(path, method, data):
         case ("/login", "POST"):
             # user login - submit of form
             user = controllers.user_login.handle( data )
-            print(user)
             if user:
-                html = 'you logged in successfully'
                 # 1. create session
                 session_id = auth.create_session(user['id'])
                 # 2. set session cookie
-                headers = cookie.set_cookie( 'session_id', session_id )
+                headers = response_headers.set_cookie( 'session_id', session_id )
                 html = "you logged in successfully"
-                return response.serve_html( html, headers )
+                # return response.serve_html( html, headers )
+                return response_headers.redirect('dashboard', headers)
             else:
                 context = {'error': 'username or password is incorrect'} # 401
                 html = response.render_template("login-form.html", context)
                 return response.serve_html(html)
+
         # case "/":
         #     html = response.render_template("index.html")
         #     if html:

@@ -27,9 +27,6 @@ def serve_html(html, headers = None):
 def serve_static_file(path):
     # make system path for file
     FILE_PATH = settings.BASE_DIR / path.lstrip('/')
-    print("PATH =", path)
-    print("BASE =", settings.BASE_DIR)
-    print("FILE =", FILE_PATH)
     if not FILE_PATH.exists():
         return _404()
     # else ....
@@ -54,7 +51,7 @@ def _404():
     return ("صفحه/منبع مورد نظر پیدا نشد. آدرس صفحه را مجددا بررسی کنید.", 404,
         {"Content-Type": "text/plain; charset=utf-8"})
 def _500():
-    return ("Template not found", 500, {"Content-Type": "text/plain"})
+    return ("Template not found", 500, {"Content-Type": "text/plain; charset=utf-8"})
 def _200(html, headers = None):
     response_headers = {
         "Content-Type": "text/html; charset=utf-8"

@@ -8,7 +8,7 @@
     <script type="importmap">
     {
         "imports": {
-        "@material/web/": "https://esm.run/@material/web/"
+        "@material/web/": "https://cdn.jsdelivr.net/npm/@material/web@2.4.1/+esm"
         }
     }
     </script>
@@ -28,11 +28,14 @@
     <form method="POST" action="">
         <p>{{ error }}</p>
         <md-outlined-text-field label="نام کاربری" type="text" name="username" required></md-outlined-text-field>
+        <input label="نام کاربری" type="text" name="username" required>
         <br>
         <md-outlined-text-field label="پسورد" type="password" name="password" required></md-outlined-text-field>
+        <input label="پسورد" type="password" name="password" required>
 
         <br>
         <md-filled-button type="submit">ورود</md-filled-button>
+        <button type="submit">ورود</button>
     </form>
 </body>
 </html>
