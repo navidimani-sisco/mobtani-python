@@ -12,13 +12,24 @@ def render_template(filename, context=None):
     if not TEMPLATE_PATH.exists():
         return None
 
-    html = TEMPLATE_PATH.read_text(encoding="utf-8")
+    html = TEMPLATE_PATH.read_text(encoding="utf-8") 
 
     if context:
         for key, value in context.items():        
             html = html.replace( f"{{{{ {key} }}}}" , str(value) )
-
+    
     return html
+
+def render_master(main_filename, main_context=None, title='', master='master.html'):
+    # 1. render main content based on proper template
+    main_content = render_template(main_filename, main_context)
+    # 2. render final html based on specified master template
+    master_context = {'content': main_content, 'title': title}
+    html = render_template(master, master_context)
+    # return final html
+    return html
+
+    
 # end function render_template
 def serve_html(html, headers = None):
     if html:

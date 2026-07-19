@@ -21,9 +21,11 @@ def get_current_user(session_id):
 def is_logged_in( session_id ):
     # SELECT * FROM sessions
     # WHERE session_id = ?
+    # return true/false
     pass
 
 def is_admin( user_id ):
     # SELECT * FROM users
     # WHERE id = ?
+    # return true/false
     pass

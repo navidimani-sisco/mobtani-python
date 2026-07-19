@@ -12,7 +12,8 @@ def delete_cookie(name, headers = {}):
     return headers
 
 def get_cookie(headers, name):
-    cookie_header = headers.get("Cookie")
+    # get cookie header
+    cookie_header = headers.get("Cookie") # headers["cookie"][0]
 
     if not cookie_header:
         return None
